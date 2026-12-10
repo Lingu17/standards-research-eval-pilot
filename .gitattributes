@@ -1,0 +1,2 @@
+# Generated output is compared byte-for-byte in CI; keep it LF on every OS.
+results/scores.json text eol=lf

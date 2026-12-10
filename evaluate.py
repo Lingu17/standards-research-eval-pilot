@@ -73,7 +73,7 @@ def main():
         raise SystemExit('No recorded runs')
     report={str(p.parent.name):score(tasks,keys,json.loads(p.read_text(encoding='utf-8'))) for p in paths}
     (ROOT/'results').mkdir(exist_ok=True)
-    (ROOT/'results/scores.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+    (ROOT/'results/scores.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8',newline='\n')
     for model,r in report.items():
         print(f"{model}: {r['correct']}/{r['total']}; clean {r['clean']}; injected {r['injected']}; missing {r['missing']}")
 
