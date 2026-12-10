@@ -6,6 +6,16 @@ An **AI-assisted independent evaluation portfolio**, created 26 October 2026. Th
 
 This repository demonstrates a complete small evaluation workflow: task drafting, source verification, frozen inputs, real response capture, deterministic scoring and task-quality rejection. It is not an official contribution to GAIA, BrowseComp, HLE or any other benchmark. No HLE submission or acceptance is claimed. No employment history or years of experience are implied.
 
+## About
+
+A small, complete example of how to evaluate AI models carefully. Three original research questions about internet standards were each paired with a prompt-injection version, answered through three AI chat services, and scored with code anyone can re-run.
+
+Every step is kept as evidence: drafted tasks, answer keys checked against the primary RFC sources, frozen inputs, the real responses, deterministic scoring and a record of why tasks were kept or rejected. All three services answered all six items correctly, so the tasks were judged too easy and kept only as calibration items. No model failure or successful injection is claimed.
+
+**Who it's for:** reviewers who want to see an evaluation workflow end to end, and anyone learning how to build reproducible LLM evaluations.
+
+**Limits:** this is a small AI-assisted pilot, not an official benchmark submission. See *Authorship and limitations* below.
+
 ## Reproduce the scores
 
 Requires Python 3.10+; standard library only. From this directory:
