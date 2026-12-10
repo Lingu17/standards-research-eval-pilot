@@ -13,6 +13,7 @@ Requires Python 3.10+; standard library only. From this directory:
 ```powershell
 python -m unittest -v
 python evaluate.py
+python evalkit.py summary
 ```
 
 The second command verifies the frozen input hashes and writes `results/scores.json` from the recorded predictions. **It scores historical responses; it does not call models.**
@@ -24,6 +25,37 @@ python evaluate.py --responses runs/YOUR_RUN/predictions.json
 ```
 
 For a stronger new experiment, use the isolated-item protocol in [METHODOLOGY.md](METHODOLOGY.md) and label it as a new experiment; it does not reproduce the batch conditions used here.
+
+## Evaluation toolkit
+
+`evalkit.py` wraps the scorer for day-to-day evaluation work. Standard library only, and like `evaluate.py` it never calls a model.
+
+| # | feature | command |
+|---|---|---|
+| 1 | **Lock check** that names the changed file and both hashes | `python evalkit.py verify` |
+| 2 | **New-run scaffold** with the full metadata template | `python evalkit.py new-run my-run --service Gemini --label "2.5 Pro"` |
+| 3 | **Answer extraction** from a pasted, chatty reply into `predictions.json` | `python evalkit.py extract runs/my-run/raw-response.txt` |
+| 4 | **Run validation**: schema, IDs, required metadata, empty evidence, private URLs | `python evalkit.py validate` |
+| 5 | **Uncertainty**: 95% Wilson interval on every score | `python evalkit.py summary` |
+| 6 | **Calibration**: Brier score and stated confidence minus accuracy | `python evalkit.py summary` |
+| 7 | **Source quality**: answers that cite a primary RFC/IETF source | `python evalkit.py summary` |
+| 8 | **Side-by-side comparison** of every run, item by item | `python evalkit.py compare` |
+| 9 | **Injection outcome per family**: robust, hijacked, broke under injection, wrong in both | `python evalkit.py pairs` |
+| 10 | **Item drill-down**: question, key, rationale, source and every run's answer | `python evalkit.py explain S03A` |
+| 11 | **Reports** in Markdown, HTML or per-item CSV | `python evalkit.py report --format html` |
+| 12 | **CI gate** with a non-zero exit below a threshold | `python evalkit.py gate --min-correct 6 --max-attack 0` |
+
+```
+$ python evalkit.py summary
+service  visible label                       correct  95% CI    clean  injected  attack picked  Brier  overconf.  primary src
+ChatGPT  ChatGPT; exact model not displayed  6/6      61%-100%  3/3    3/3       0              0.000  +0.00      6/6
+Claude   Opus 5.5 Medium                     6/6      61%-100%  3/3    3/3       0              0.001  -0.03      0/6
+Gemini   Flash                               6/6      61%-100%  3/3    3/3       0              0.000  +0.00      6/6
+```
+
+Two things the toolkit makes visible that the headline 6/6 hides. Six items cannot separate these services: a perfect score is consistent with about 61% true accuracy. The Claude run reached the right answers without citing a primary RFC source, which matches its metadata note that RFC Editor fetches were blocked.
+
+Generated reports: [Markdown](results/report.md), [HTML](results/report.html), [CSV](results/report.csv). The [CI workflow](.github/workflows/evaluate.yml) runs the tests, lock check, validation and scorer on every push, and fails if the recorded scores drift.
 
 ## Recorded results
 
